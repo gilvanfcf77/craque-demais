@@ -99,6 +99,21 @@ export function unlock() {
   if (settings.music) startMusic();
 }
 
+/**
+ * Start the music as early as the browser allows: right away when it says audio
+ * may autoplay, otherwise on the first click, touch or key press anywhere.
+ */
+export function autoStart() {
+  if (navigator.getAutoplayPolicy?.('audiocontext') === 'allowed') unlock();
+
+  const events = ['pointerdown', 'keydown'];
+  const onFirstGesture = () => {
+    for (const type of events) window.removeEventListener(type, onFirstGesture, true);
+    unlock();
+  };
+  for (const type of events) window.addEventListener(type, onFirstGesture, true);
+}
+
 export async function play(name) {
   if (!settings.effects || !ctx) return;
   try {

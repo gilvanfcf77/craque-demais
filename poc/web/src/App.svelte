@@ -1,10 +1,14 @@
 <script>
   import { api } from './lib/api.js';
-  import { unlock, play, settings, toggleMusic, toggleEffects } from './lib/sound.svelte.js';
+  import { onMount } from 'svelte';
+  import { unlock, play, autoStart, settings, toggleMusic, toggleEffects } from './lib/sound.svelte.js';
   import Home from './screens/Home.svelte';
   import Question from './screens/Question.svelte';
   import Reveal from './screens/Reveal.svelte';
   import Final from './screens/Final.svelte';
+
+  // Music starts on the first interaction with the page, not only on "Começar".
+  onMount(autoStart);
 
   let screen = $state('home');
   let match = $state(null);
