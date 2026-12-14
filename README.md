@@ -53,10 +53,60 @@ Projeto de fã, sem afiliação oficial com FIFA, clubes ou jogadores.
 
 ## Como funciona
 
+**Arquitetura**
+
+```mermaid
+flowchart LR
+    rsssf[("RSSSF<br/>rsssf.org")]
+    player(["Jogador<br/>celular ou PC"])
+
+    subgraph browser["Navegador"]
+        ui["Front Svelte 5<br/>Início · Pergunta · Revelação · Final<br/>cronômetro só visual"]
+    end
+
+    subgraph render["Render · um único serviço Node"]
+        static["Arquivos do front<br/>web/dist"]
+        api["API HTTP<br/>/api/*"]
+        engine["Regras do jogo<br/>sorteio com semente<br/>tempo e pontuação"]
+        memory[("Memória<br/>partidas e % de respostas")]
+        data[("world-cup.json<br/>30 jogadores · 36 números")]
+    end
+
+    player --> ui
+    ui -->|"carrega a página"| static
+    ui -->|"HTTP / JSON"| api
+    api --> engine
+    engine <--> memory
+    data -->|"lido e validado<br/>ao iniciar"| engine
+    rsssf -.->|"conferência dos números<br/>URL + data em cada um"| data
 ```
-Navegador (Svelte 5)  ──HTTP/JSON──►  API Node  ──lê──►  JSON de dados
-   telas e cronômetro                  sorteio, tempo,      (no lugar do
-   visual                              pontuação, memória   banco, por ora)
+
+**Uma rodada, do clique à revelação**
+
+O navegador nunca recebe os números antes de responder: tempo, correção e pontos ficam no servidor.
+
+```mermaid
+sequenceDiagram
+    actor J as Jogador
+    participant F as Front (Svelte)
+    participant A as API (Node)
+
+    J->>F: Começar
+    F->>A: POST /api/matches
+    A-->>F: id da partida e semente
+
+    loop cada rodada
+        F->>A: GET /api/matches/:id/rounds/:n
+        Note right of A: inicia o relógio da rodada
+        A-->>F: pergunta e os dois jogadores, sem os números
+        J->>F: escolhe um jogador (até 15 s)
+        F->>A: POST .../rounds/:n/answer
+        Note right of A: mede o tempo, corrige<br/>e calcula os pontos
+        A-->>F: revelação: números, % de cada lado,<br/>fonte, pegadinha, pontos
+    end
+
+    F->>A: GET /api/matches/:id/summary
+    A-->>F: placar final e prêmios
 ```
 
 | Parte | Tecnologia |
