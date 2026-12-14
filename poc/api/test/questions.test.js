@@ -64,3 +64,13 @@ test('dificuldade e textos', () => {
   assert.equal(formatValue('goals', 1), '1 gol');
   assert.equal(formatValue('red_cards', 2), '2 expulsões');
 });
+
+test('par curado nunca sai como pergunta comum', () => {
+  const curated = new Set(data.curated.map((c) => [c.a, c.b].sort().join('|') + c.stat));
+  for (let i = 0; i < 200; i++) {
+    for (const q of generateQuestions(data, { seed: `c${i}`, count: 10 })) {
+      const key = q.options.map((o) => o.player.id).sort().join('|') + q.stat;
+      if (curated.has(key)) assert.ok(q.curated, `seed c${i}: ${key} saiu como pergunta comum`);
+    }
+  }
+});

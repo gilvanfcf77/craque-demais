@@ -2,6 +2,9 @@
   import { onMount, untrack } from 'svelte';
   import Avatar from '../lib/Avatar.svelte';
   import { POSITION } from '../lib/labels.js';
+  import { play } from '../lib/sound.svelte.js';
+
+  const TICK_FROM_SECONDS = 5;
 
   let { question, onanswer, busy } = $props();
 
@@ -18,12 +21,21 @@
   function choose(side) {
     if (chosen !== null) return;
     chosen = side;
+    play('sfx_select');
     onanswer(side);
   }
 
   onMount(() => {
+    if (question.isFinal) play('sfx_final_round');
+    let lastTick = null;
     const timer = setInterval(() => {
       remaining = Math.max(0, deadline - performance.now());
+      const secs = Math.ceil(remaining / 1000);
+      // One tick per second in the last seconds, while the player hasn't answered.
+      if (chosen === null && secs > 0 && secs <= TICK_FROM_SECONDS && secs !== lastTick) {
+        lastTick = secs;
+        play('sfx_tick');
+      }
       if (remaining === 0) {
         clearInterval(timer);
         if (chosen === null) {

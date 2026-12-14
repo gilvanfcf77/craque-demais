@@ -109,7 +109,10 @@ function makeQuestion(index, statA, statB, { inverted, trick, curated }, rng) {
 export function generateQuestions(data, { seed, count = 10, config = DEFAULT_CONFIG } = {}) {
   const rng = createRng(seed);
   const index = buildIndex(data);
-  const pool = autoPairs(data, config);
+  const pairKey = (idA, idB, stat) => `${[idA, idB].sort().join('|')}|${stat}`;
+  // Hand-picked pairs only come through the curated path, so a trick is always flagged as one.
+  const curatedKeys = new Set(data.curated.map((c) => pairKey(c.a, c.b, c.stat)));
+  const pool = autoPairs(data, config).filter(([a, b]) => !curatedKeys.has(pairKey(a.playerId, b.playerId, a.stat)));
   const curatedPool = data.curated.map((c) => ({
     ...c,
     statA: index.statOf(c.a, c.scope, c.stat),
@@ -121,8 +124,6 @@ export function generateQuestions(data, { seed, count = 10, config = DEFAULT_CON
   const nextGap = () => config.trickGap[0] + pickIndex(rng, config.trickGap[1] - config.trickGap[0] + 1);
   let untilTrick = nextGap();
   let lastPlayers = new Set();
-
-  const pairKey = (idA, idB, stat) => `${[idA, idB].sort().join('|')}|${stat}`;
 
   const takeCurated = (wantTrick) => {
     const candidates = curatedPool.filter((c) => c.trick === wantTrick && !usedKeys.has(pairKey(c.a, c.b, c.stat)));

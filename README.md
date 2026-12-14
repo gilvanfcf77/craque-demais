@@ -39,6 +39,8 @@ Projeto de fã, sem afiliação oficial com FIFA, clubes ou jogadores.
 
 **Repetir uma partida:** toda partida tem uma *semente*. Digitando a mesma semente na tela inicial, saem as mesmas perguntas na mesma ordem.
 
+**Som:** apito do juiz no começo e no fim, "plim" no acerto, buzina no erro, tique nos últimos 5 segundos, "boing" na pegadinha, fanfarra de vitória e uma música de fundo em ritmo de samba 8 bits. Os botões 🎵 e 🔊 no topo ligam e desligam música e efeitos, e a escolha fica salva no navegador.
+
 ---
 
 ## Os dados
@@ -113,7 +115,8 @@ sequenceDiagram
 |---|---|
 | Front | Svelte 5 (runes) + Vite |
 | API | Node 24, `node:http` puro, **sem dependências** |
-| Testes | `node --test` (16 testes) |
+| Som | Web Audio API; sons sintetizados em Python (ver abaixo) |
+| Testes | `node --test` (17 testes) |
 | Hospedagem | Render, plano grátis, um único serviço ([render.yaml](render.yaml)) |
 
 **Decisões que valem destacar**
@@ -135,6 +138,10 @@ sequenceDiagram
 | `GET /api/matches/:id/summary` | placar final e dados dos prêmios |
 
 ---
+
+**Sons sintetizados, sem samples**
+
+Todos os efeitos e a música são gerados por código, com o sintetizador 8 bits do meu projeto *toolbox* (osciladores de onda quadrada, triangular e ruído, mais envelopes de volume). Os sons de futebol e o samba (melodia original, Sol maior, 104 BPM, com surdo, tamborim e ganzá) ficam em [make_audio.py](poc/web/scripts/make_audio.py). Por não usar gravações de terceiros, são livres de direitos autorais. No navegador, a [Web Audio API](poc/web/src/lib/sound.svelte.js) toca os efeitos com pouca latência e a música em loop sem emenda, só depois do primeiro clique (exigência dos navegadores).
 
 ## Rodar localmente
 

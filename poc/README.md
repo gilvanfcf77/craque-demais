@@ -44,6 +44,9 @@ api/
 web/
   src/App.svelte        máquina de telas
   src/screens/          Home, Question, Reveal, Final
+  src/lib/sound.svelte.js  efeitos e música (Web Audio API)
+  src/assets/audio/     sons gerados (.wav, 22 kHz)
+  scripts/make_audio.py gera os sons a partir do toolbox
 ```
 
 ## API
@@ -62,3 +65,15 @@ web/
 - Avatar provisório (iniciais + cores do país) até a decisão sobre imagens.
 - Um jogador por partida. As % de cada lado somam as respostas de todas as partidas desde que a API subiu.
 - A diferença mínima é absoluta por estatística (2 gols, 1 expulsão); o valor final ainda está em aberto no plano.
+
+## Sons
+
+Os `.wav` em `web/src/assets/audio/` são gerados por [web/scripts/make_audio.py](web/scripts/make_audio.py), que usa o sintetizador do projeto **toolbox** (`audio/make_sounds.py`) como biblioteca. Os arquivos gerados ficam no repositório, então o build não precisa de Python.
+
+Para regerar (precisa de Python 3.10+, numpy e o toolbox ao lado desta pasta de projetos, ou `TOOLBOX_DIR` apontando para ele):
+
+```bash
+cd web
+python scripts/make_audio.py              # todos
+python scripts/make_audio.py sfx_trick    # só um
+```

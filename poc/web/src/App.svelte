@@ -1,5 +1,6 @@
 <script>
   import { api } from './lib/api.js';
+  import { unlock, play, settings, toggleMusic, toggleEffects } from './lib/sound.svelte.js';
   import Home from './screens/Home.svelte';
   import Question from './screens/Question.svelte';
   import Reveal from './screens/Reveal.svelte';
@@ -25,12 +26,15 @@
     }
   }
 
-  const start = (options) =>
-    run(async () => {
+  function start(options) {
+    unlock(); // must run inside the click, before any await
+    return run(async () => {
       match = await api.createMatch(options);
       question = await api.openRound(match.id, 1);
       screen = 'question';
+      play('sfx_whistle');
     });
+  }
 
   const answer = (choice) =>
     run(async () => {
@@ -60,9 +64,25 @@
     <button class="logo" onclick={home} disabled={screen === 'question'}>
       CRAQUE <b>DEMAIS</b>
     </button>
-    {#if match && screen !== 'home'}
-      <span class="seed">Semente {match.seed}</span>
-    {/if}
+    <div class="controls">
+      {#if match && screen !== 'home'}
+        <span class="seed">Semente {match.seed}</span>
+      {/if}
+      <button
+        class="toggle"
+        class:off={!settings.music}
+        onclick={toggleMusic}
+        aria-pressed={settings.music}
+        title={settings.music ? 'Desligar música' : 'Ligar música'}
+      >🎵</button>
+      <button
+        class="toggle"
+        class:off={!settings.effects}
+        onclick={toggleEffects}
+        aria-pressed={settings.effects}
+        title={settings.effects ? 'Desligar efeitos sonoros' : 'Ligar efeitos sonoros'}
+      >🔊</button>
+    </div>
   </header>
 
   {#if error}
@@ -108,6 +128,34 @@
   }
   .logo b { color: var(--accent); }
   .logo:disabled { cursor: default; }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .toggle {
+    position: relative;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .toggle.off {
+    opacity: 0.45;
+  }
+  .toggle.off::after {
+    content: '';
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    top: 50%;
+    height: 2px;
+    background: var(--bad);
+    transform: rotate(-45deg);
+  }
   .seed {
     font-size: 0.75rem;
     color: var(--muted);

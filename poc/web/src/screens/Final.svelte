@@ -1,7 +1,17 @@
 <script>
+  import { onMount } from 'svelte';
+  import { play } from '../lib/sound.svelte.js';
+
   let { summary, onreplay, onhome, busy } = $props();
 
   const accuracy = $derived(Math.round((summary.correct / summary.totalRounds) * 100));
+
+  // Final whistle, then a fanfare for a good match or the sad jingle otherwise.
+  onMount(() => {
+    play('sfx_final_whistle');
+    const timer = setTimeout(() => play(accuracy >= 50 ? 'sfx_victory' : 'sfx_defeat'), 1300);
+    return () => clearTimeout(timer);
+  });
 
   // Single-device version of the end-of-match awards.
   const awards = $derived(

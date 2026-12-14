@@ -1,8 +1,20 @@
 <script>
   import Avatar from '../lib/Avatar.svelte';
+  import { onMount } from 'svelte';
   import { DIFFICULTY } from '../lib/labels.js';
+  import { play } from '../lib/sound.svelte.js';
 
   let { reveal, onnext, busy } = $props();
+
+  // The "PEGADINHA!" stamp animation starts 0.4 s in; the boing lands with it.
+  const TRICK_SOUND_DELAY_MS = 450;
+
+  onMount(() => {
+    play(reveal.correct ? 'sfx_correct' : 'sfx_wrong');
+    if (!reveal.trick) return;
+    const timer = setTimeout(() => play('sfx_trick'), TRICK_SOUND_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
 
   const verdict = $derived(
     reveal.timedOut ? 'Tempo esgotado!' : reveal.correct ? 'Acertou!' : 'Errou!',
