@@ -1,0 +1,13 @@
+# Render Blueprint: one free Node web service that serves the API and the built Svelte app.
+services:
+  - type: web
+    name: craque-demais
+    runtime: node
+    plan: free
+    rootDir: poc
+    buildCommand: npm ci --include=dev && npm run build && npm test
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
